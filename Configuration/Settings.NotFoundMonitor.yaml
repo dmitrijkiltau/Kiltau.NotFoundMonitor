@@ -1,0 +1,14 @@
+Kiltau:
+  NotFoundMonitor:
+    # Paths that are never recorded, as shell patterns. A pattern with a slash is compared with the whole path,
+    # one without with every segment of it. Set a pattern to false to record what it matches.
+    ignoredPaths:
+      '*.php': true
+      'wp-*': true
+      '.env*': true
+      '.git': true
+      'neos/*': true
+    # once reached, only the addresses already listed are counted
+    maximumRequests: 5000
+    # days without a request after which "notfound:cleanup" removes an address
+    retentionDays: 90

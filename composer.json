@@ -1,0 +1,32 @@
+{
+    "name": "kiltau/not-found-monitor",
+    "type": "neos-package",
+    "description": "Backend module that lists requested addresses that don't exist and creates redirects for them",
+    "authors": [
+        {
+            "name": "Dmitrij Kiltau",
+            "email": "dmitrij@kiltau.com"
+        }
+    ],
+    "license": "MIT",
+    "require": {
+        "neos/neos": "^9.2",
+        "neos/redirecthandler": "^6.0",
+        "neos/workspace-ui": "^9.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kiltau\\NotFoundMonitor\\": "Classes/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kiltau\\NotFoundMonitor\\Tests\\": "Tests/"
+        }
+    },
+    "extra": {
+        "neos": {
+            "package-key": "Kiltau.NotFoundMonitor"
+        }
+    }
+}

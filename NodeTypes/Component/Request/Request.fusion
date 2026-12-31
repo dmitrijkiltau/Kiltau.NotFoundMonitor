@@ -1,0 +1,74 @@
+##
+# The row of one address, and the empty one its redirect form is loaded into
+#
+prototype(Kiltau.NotFoundMonitor:Component.Request) < prototype(Neos.Fusion:Component) {
+  entry = null
+  canManage = false
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.NotFoundMonitor')}
+    formId = ${'notfound-form-' + props.entry.hash}
+    formUri = Neos.Fusion:ActionUri {
+      action = 'form'
+      format = 'htmx'
+      arguments = ${{hash: props.entry.hash}}
+    }
+    // not through i18n above, its calls share one object
+    create = ${I18n.translate('action.redirect', null, [], 'Main', 'Kiltau.NotFoundMonitor')}
+    ignore = ${I18n.translate('action.ignore', null, [], 'Main', 'Kiltau.NotFoundMonitor')}
+    delete = ${I18n.translate('action.delete', null, [], 'Main', 'Kiltau.NotFoundMonitor')}
+    deleteQuestion = ${I18n.translate('action.deleteQuestion', null, [], 'Main', 'Kiltau.NotFoundMonitor')}
+  }
+
+  renderer = afx`
+    <tr>
+      <th scope="row">
+        {String.htmlSpecialChars(props.entry.path)}
+        <span @if={props.entry.status != 'open'} class={'notfound-badge notfound-badge--' + props.entry.status}>
+          {private.i18n.id('status.' + props.entry.status).translate()}
+        </span>
+        <span @if={!props.entry.canRedirect} class="notfound-badge notfound-badge--invalid">
+          {private.i18n.id('list.cannotRedirect').translate()}
+        </span>
+      </th>
+      <td class="notfound-host" data-label={I18n.translate('column.host', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{String.htmlSpecialChars(props.entry.host)}</td>
+      <td class="notfound-number" data-label={I18n.translate('column.hits', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.hits}</td>
+      <td class="notfound-date" data-label={I18n.translate('column.lastSeen', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.lastSeen}</td>
+      <td data-label={I18n.translate('column.referrer', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.referrer ? String.htmlSpecialChars(props.entry.referrer) : '–'}</td>
+      <td data-label={I18n.translate('column.suggestion', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.suggestion ? String.htmlSpecialChars(props.entry.suggestion) : '–'}</td>
+      <td @if={props.canManage} class="notfound-actions">
+        <button
+          @if={props.entry.canRedirect && props.entry.status != 'redirected'}
+          type="button"
+          class="neos-button notfound-toggle"
+          title={private.create}
+          aria-label={private.create}
+          aria-expanded="false"
+          aria-controls={private.formId}
+          hx-get={private.formUri}
+          hx-target={'#' + private.formId + ' > td'}
+          hx-trigger="click once"
+        >
+          <Neos.Workspace.Ui:Component.Icon icon="share"/>
+        </button>
+        <Kiltau.NotFoundMonitor:Component.ActionButton
+          @if={props.entry.status == 'open'}
+          action="ignore"
+          icon="eye-slash"
+          label={private.ignore}
+          hash={props.entry.hash}
+        />
+        <Kiltau.NotFoundMonitor:Component.ActionButton
+          action="delete"
+          icon="trash"
+          label={private.delete}
+          question={private.deleteQuestion}
+          hash={props.entry.hash}
+        />
+      </td>
+    </tr>
+    <tr @if={props.canManage} id={private.formId} class="notfound-form-row" hidden={true}>
+      <td colspan="7"></td>
+    </tr>
+  `
+}

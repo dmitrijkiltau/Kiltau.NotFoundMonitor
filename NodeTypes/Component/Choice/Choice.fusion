@@ -1,0 +1,18 @@
+##
+# One value to choose from a list
+#
+prototype(Kiltau.NotFoundMonitor:Component.Choice) < prototype(Neos.Fusion:Component) {
+  name = ''
+  optionValue = ''
+  label = ''
+  isChecked = false
+
+  renderer = afx`
+    <li>
+      <label>
+        <input type="radio" name={props.name} value={props.optionValue} checked={props.isChecked}/>
+        <span class="notfound-choice">{String.htmlSpecialChars(props.label)}</span>
+      </label>
+    </li>
+  `
+}

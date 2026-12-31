@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="" product-name="Kiltau.NotFoundMonitor" source-language="en" datatype="plaintext">
+    <body>
+      <trans-unit id="module.label" xml:space="preserve">
+        <source>Not found</source>
+      </trans-unit>
+
+      <trans-unit id="module.description" xml:space="preserve">
+        <source>Lists requested addresses that don’t exist and creates redirects for them</source>
+      </trans-unit>
+
+      <trans-unit id="filter.label" xml:space="preserve">
+        <source>Filter</source>
+      </trans-unit>
+
+      <trans-unit id="filter.status" xml:space="preserve">
+        <source>Status</source>
+      </trans-unit>
+
+      <trans-unit id="filter.text" xml:space="preserve">
+        <source>Path or referrer contains</source>
+      </trans-unit>
+
+      <trans-unit id="filter.any" xml:space="preserve">
+        <source>All</source>
+      </trans-unit>
+
+      <trans-unit id="filter.referrer.with" xml:space="preserve">
+        <source>With referrer</source>
+      </trans-unit>
+
+      <trans-unit id="filter.referrer.without" xml:space="preserve">
+        <source>Without referrer</source>
+      </trans-unit>
+
+      <trans-unit id="filter.reset" xml:space="preserve">
+        <source>Reset filters</source>
+      </trans-unit>
+
+      <trans-unit id="status.open" xml:space="preserve">
+        <source>Open</source>
+      </trans-unit>
+
+      <trans-unit id="status.redirected" xml:space="preserve">
+        <source>Redirected</source>
+      </trans-unit>
+
+      <trans-unit id="status.ignored" xml:space="preserve">
+        <source>Ignored</source>
+      </trans-unit>
+
+      <trans-unit id="status.all" xml:space="preserve">
+        <source>All</source>
+      </trans-unit>
+
+      <trans-unit id="column.path" xml:space="preserve">
+        <source>Path</source>
+      </trans-unit>
+
+      <trans-unit id="column.host" xml:space="preserve">
+        <source>Host</source>
+      </trans-unit>
+
+      <trans-unit id="column.hits" xml:space="preserve">
+        <source>Hits</source>
+      </trans-unit>
+
+      <trans-unit id="column.lastSeen" xml:space="preserve">
+        <source>Last requested</source>
+      </trans-unit>
+
+      <trans-unit id="column.referrer" xml:space="preserve">
+        <source>Referrer</source>
+      </trans-unit>
+
+      <trans-unit id="column.suggestion" xml:space="preserve">
+        <source>Suggestion</source>
+      </trans-unit>
+
+      <trans-unit id="column.actions" xml:space="preserve">
+        <source>Actions</source>
+      </trans-unit>
+
+      <trans-unit id="list.empty" xml:space="preserve">
+        <source>No address led nowhere.</source>
+      </trans-unit>
+
+      <trans-unit id="list.emptyFiltered" xml:space="preserve">
+        <source>No addresses match the filter.</source>
+      </trans-unit>
+
+      <trans-unit id="list.cannotRedirect" xml:space="preserve">
+        <source>Cannot be redirected</source>
+      </trans-unit>
+
+      <trans-unit id="action.redirect" xml:space="preserve">
+        <source>Create redirect</source>
+      </trans-unit>
+
+      <trans-unit id="action.ignore" xml:space="preserve">
+        <source>Ignore</source>
+      </trans-unit>
+
+      <trans-unit id="action.delete" xml:space="preserve">
+        <source>Delete</source>
+      </trans-unit>
+
+      <trans-unit id="action.deleteQuestion" xml:space="preserve">
+        <source>Delete this entry? It is listed again once it is requested.</source>
+      </trans-unit>
+
+      <trans-unit id="form.page" xml:space="preserve">
+        <source>Page</source>
+      </trans-unit>
+
+      <trans-unit id="form.choosePage" xml:space="preserve">
+        <source>Choose a page</source>
+      </trans-unit>
+
+      <trans-unit id="form.target" xml:space="preserve">
+        <source>Target (path or web address)</source>
+      </trans-unit>
+
+      <trans-unit id="form.statusCode" xml:space="preserve">
+        <source>Kind</source>
+      </trans-unit>
+
+      <trans-unit id="form.permanent" xml:space="preserve">
+        <source>Permanent (301)</source>
+      </trans-unit>
+
+      <trans-unit id="form.temporary" xml:space="preserve">
+        <source>Temporary (302)</source>
+      </trans-unit>
+
+      <trans-unit id="result.created" xml:space="preserve">
+        <source>The redirect is created.</source>
+      </trans-unit>
+
+      <trans-unit id="result.ignored" xml:space="preserve">
+        <source>The address is ignored.</source>
+      </trans-unit>
+
+      <trans-unit id="result.deleted" xml:space="preserve">
+        <source>The entry is deleted.</source>
+      </trans-unit>
+
+      <trans-unit id="result.invalidSource" xml:space="preserve">
+        <source>This path cannot be redirected.</source>
+      </trans-unit>
+
+      <trans-unit id="result.invalidTarget" xml:space="preserve">
+        <source>Enter a path or a web address that differs from the requested one.</source>
+      </trans-unit>
+
+      <trans-unit id="pager.previous" xml:space="preserve">
+        <source>Previous</source>
+      </trans-unit>
+
+      <trans-unit id="pager.next" xml:space="preserve">
+        <source>Next</source>
+      </trans-unit>
+
+      <trans-unit id="pager.position" xml:space="preserve">
+        <source>Page {0} of {1}</source>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

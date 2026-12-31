@@ -1,0 +1,15 @@
+##
+# What a change came to
+#
+prototype(Kiltau.NotFoundMonitor:Component.Result) < prototype(Neos.Fusion:Component) {
+  /// created, ignored, deleted, invalidSource or invalidTarget
+  result = ''
+
+  @private.i18n = ${I18n.id('').source('Main').package('Kiltau.NotFoundMonitor')}
+
+  renderer = afx`
+    <span class={'notfound-result notfound-result--' + props.result}>
+      {private.i18n.id('result.' + props.result).translate()}
+    </span>
+  `
+}

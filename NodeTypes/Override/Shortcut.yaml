@@ -1,0 +1,5 @@
+# Redirecting to a shortcut would redirect twice
+'Neos.Neos:Shortcut':
+  options:
+    notFoundMonitor:
+      suggest: false

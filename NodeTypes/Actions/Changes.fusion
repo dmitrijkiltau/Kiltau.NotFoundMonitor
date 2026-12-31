@@ -1,0 +1,8 @@
+Kiltau.NotFoundMonitor.NotFoundMonitorController.createRedirect = Neos.Fusion:Component {
+  renderer = afx`
+    <Kiltau.NotFoundMonitor:Component.Result result={result}/>
+  `
+}
+
+Kiltau.NotFoundMonitor.NotFoundMonitorController.ignore < Kiltau.NotFoundMonitor.NotFoundMonitorController.createRedirect
+Kiltau.NotFoundMonitor.NotFoundMonitorController.delete < Kiltau.NotFoundMonitor.NotFoundMonitorController.createRedirect

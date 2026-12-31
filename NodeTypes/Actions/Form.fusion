@@ -1,0 +1,8 @@
+##
+# Loaded into the row below an address
+#
+Kiltau.NotFoundMonitor.NotFoundMonitorController.form = Neos.Fusion:Component {
+  renderer = afx`
+    <Kiltau.NotFoundMonitor:Component.RedirectForm hash={hash} suggestion={suggestion} targets={targets}/>
+  `
+}

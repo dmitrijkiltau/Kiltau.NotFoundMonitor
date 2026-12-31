@@ -1,0 +1,46 @@
+##
+# Where an address should lead: a page of the list, or whatever is typed
+#
+prototype(Kiltau.NotFoundMonitor:Component.RedirectForm) < prototype(Neos.Fusion:Component) {
+  hash = ''
+  suggestion = null
+  /// array<string,string> titles by address
+  targets = ${{}}
+
+  @private {
+    i18n = ${I18n.id('').source('Main').package('Kiltau.NotFoundMonitor')}
+    uri = Neos.Fusion:ActionUri {
+      action = 'createRedirect'
+      format = 'htmx'
+      arguments = ${{hash: props.hash}}
+    }
+    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
+  }
+
+  renderer = afx`
+    <form class="notfound-form" hx-post={private.uri} hx-headers={private.csrfHeaders} hx-target="find .notfound-form__result" hx-swap="innerHTML" hx-disabled-elt="find button">
+      <label>
+        <span>{private.i18n.id('form.page').translate()}</span>
+        <select class="notfound-form__pages">
+          <option value="">{private.i18n.id('form.choosePage').translate()}</option>
+          <Neos.Fusion:Loop items={props.targets} itemKey="uri" itemName="title">
+            <option value={uri} selected={props.suggestion == uri}>{String.htmlSpecialChars(title + ' (' + uri + ')')}</option>
+          </Neos.Fusion:Loop>
+        </select>
+      </label>
+      <label>
+        <span>{private.i18n.id('form.target').translate()}</span>
+        <input type="text" name="moduleArguments[target]" value={props.suggestion} required={true} maxlength="500"/>
+      </label>
+      <label>
+        <span>{private.i18n.id('form.statusCode').translate()}</span>
+        <select name="moduleArguments[statusCode]">
+          <option value="301">{private.i18n.id('form.permanent').translate()}</option>
+          <option value="302">{private.i18n.id('form.temporary').translate()}</option>
+        </select>
+      </label>
+      <button type="submit" class="neos-button neos-button-primary">{private.i18n.id('action.redirect').translate()}</button>
+      <span class="notfound-form__result" role="status"></span>
+    </form>
+  `
+}

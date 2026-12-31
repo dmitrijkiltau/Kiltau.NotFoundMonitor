@@ -1,0 +1,37 @@
+##
+# Changes an address, the list reloads afterwards
+#
+prototype(Kiltau.NotFoundMonitor:Component.ActionButton) < prototype(Neos.Fusion:Component) {
+  action = ''
+  icon = ''
+  label = ''
+  hash = ''
+  /// asked before, NULL to post without asking
+  question = null
+
+  @private {
+    uri = Neos.Fusion:ActionUri {
+      action = ${props.action}
+      format = 'htmx'
+      arguments = ${{hash: props.hash}}
+    }
+    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
+  }
+
+  renderer = afx`
+    <button
+      type="button"
+      class="neos-button"
+      title={props.label}
+      aria-label={props.label}
+      hx-post={private.uri}
+      hx-headers={private.csrfHeaders}
+      hx-confirm={props.question}
+      hx-target="#notfound-message"
+      hx-swap="innerHTML"
+      hx-disabled-elt="this"
+    >
+      <Neos.Workspace.Ui:Component.Icon icon={props.icon}/>
+    </button>
+  `
+}

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" version="1.2">
+  <file original="" product-name="Kiltau.NotFoundMonitor" source-language="en" target-language="de" datatype="plaintext">
+    <body>
+      <trans-unit id="module.label" xml:space="preserve">
+        <source>Not found</source>
+        <target>Nicht gefunden</target>
+      </trans-unit>
+
+      <trans-unit id="module.description" xml:space="preserve">
+        <source>Lists requested addresses that don’t exist and creates redirects for them</source>
+        <target>Listet aufgerufene Adressen, die es nicht gibt, und legt Weiterleitungen dafür an</target>
+      </trans-unit>
+
+      <trans-unit id="filter.label" xml:space="preserve">
+        <source>Filter</source>
+        <target>Filter</target>
+      </trans-unit>
+
+      <trans-unit id="filter.status" xml:space="preserve">
+        <source>Status</source>
+        <target>Status</target>
+      </trans-unit>
+
+      <trans-unit id="filter.text" xml:space="preserve">
+        <source>Path or referrer contains</source>
+        <target>Pfad oder Verweis enthält</target>
+      </trans-unit>
+
+      <trans-unit id="filter.any" xml:space="preserve">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+
+      <trans-unit id="filter.referrer.with" xml:space="preserve">
+        <source>With referrer</source>
+        <target>Mit Verweis</target>
+      </trans-unit>
+
+      <trans-unit id="filter.referrer.without" xml:space="preserve">
+        <source>Without referrer</source>
+        <target>Ohne Verweis</target>
+      </trans-unit>
+
+      <trans-unit id="filter.reset" xml:space="preserve">
+        <source>Reset filters</source>
+        <target>Filter zurücksetzen</target>
+      </trans-unit>
+
+      <trans-unit id="status.open" xml:space="preserve">
+        <source>Open</source>
+        <target>Offen</target>
+      </trans-unit>
+
+      <trans-unit id="status.redirected" xml:space="preserve">
+        <source>Redirected</source>
+        <target>Weitergeleitet</target>
+      </trans-unit>
+
+      <trans-unit id="status.ignored" xml:space="preserve">
+        <source>Ignored</source>
+        <target>Ignoriert</target>
+      </trans-unit>
+
+      <trans-unit id="status.all" xml:space="preserve">
+        <source>All</source>
+        <target>Alle</target>
+      </trans-unit>
+
+      <trans-unit id="column.path" xml:space="preserve">
+        <source>Path</source>
+        <target>Pfad</target>
+      </trans-unit>
+
+      <trans-unit id="column.host" xml:space="preserve">
+        <source>Host</source>
+        <target>Host</target>
+      </trans-unit>
+
+      <trans-unit id="column.hits" xml:space="preserve">
+        <source>Hits</source>
+        <target>Aufrufe</target>
+      </trans-unit>
+
+      <trans-unit id="column.lastSeen" xml:space="preserve">
+        <source>Last requested</source>
+        <target>Zuletzt aufgerufen</target>
+      </trans-unit>
+
+      <trans-unit id="column.referrer" xml:space="preserve">
+        <source>Referrer</source>
+        <target>Verweis von</target>
+      </trans-unit>
+
+      <trans-unit id="column.suggestion" xml:space="preserve">
+        <source>Suggestion</source>
+        <target>Vorschlag</target>
+      </trans-unit>
+
+      <trans-unit id="column.actions" xml:space="preserve">
+        <source>Actions</source>
+        <target>Aktionen</target>
+      </trans-unit>
+
+      <trans-unit id="list.empty" xml:space="preserve">
+        <source>No address led nowhere.</source>
+        <target>Keine Adresse lief ins Leere.</target>
+      </trans-unit>
+
+      <trans-unit id="list.emptyFiltered" xml:space="preserve">
+        <source>No addresses match the filter.</source>
+        <target>Keine Adresse passt zum Filter.</target>
+      </trans-unit>
+
+      <trans-unit id="list.cannotRedirect" xml:space="preserve">
+        <source>Cannot be redirected</source>
+        <target>Nicht weiterleitbar</target>
+      </trans-unit>
+
+      <trans-unit id="action.redirect" xml:space="preserve">
+        <source>Create redirect</source>
+        <target>Weiterleitung anlegen</target>
+      </trans-unit>
+
+      <trans-unit id="action.ignore" xml:space="preserve">
+        <source>Ignore</source>
+        <target>Ignorieren</target>
+      </trans-unit>
+
+      <trans-unit id="action.delete" xml:space="preserve">
+        <source>Delete</source>
+        <target>Löschen</target>
+      </trans-unit>
+
+      <trans-unit id="action.deleteQuestion" xml:space="preserve">
+        <source>Delete this entry? It is listed again once it is requested.</source>
+        <target>Diesen Eintrag löschen? Beim nächsten Aufruf wird er wieder aufgeführt.</target>
+      </trans-unit>
+
+      <trans-unit id="form.page" xml:space="preserve">
+        <source>Page</source>
+        <target>Seite</target>
+      </trans-unit>
+
+      <trans-unit id="form.choosePage" xml:space="preserve">
+        <source>Choose a page</source>
+        <target>Seite wählen</target>
+      </trans-unit>
+
+      <trans-unit id="form.target" xml:space="preserve">
+        <source>Target (path or web address)</source>
+        <target>Ziel (Pfad oder Webadresse)</target>
+      </trans-unit>
+
+      <trans-unit id="form.statusCode" xml:space="preserve">
+        <source>Kind</source>
+        <target>Art</target>
+      </trans-unit>
+
+      <trans-unit id="form.permanent" xml:space="preserve">
+        <source>Permanent (301)</source>
+        <target>Dauerhaft (301)</target>
+      </trans-unit>
+
+      <trans-unit id="form.temporary" xml:space="preserve">
+        <source>Temporary (302)</source>
+        <target>Vorübergehend (302)</target>
+      </trans-unit>
+
+      <trans-unit id="result.created" xml:space="preserve">
+        <source>The redirect is created.</source>
+        <target>Die Weiterleitung ist angelegt.</target>
+      </trans-unit>
+
+      <trans-unit id="result.ignored" xml:space="preserve">
+        <source>The address is ignored.</source>
+        <target>Die Adresse wird ignoriert.</target>
+      </trans-unit>
+
+      <trans-unit id="result.deleted" xml:space="preserve">
+        <source>The entry is deleted.</source>
+        <target>Der Eintrag ist gelöscht.</target>
+      </trans-unit>
+
+      <trans-unit id="result.invalidSource" xml:space="preserve">
+        <source>This path cannot be redirected.</source>
+        <target>Dieser Pfad kann nicht weitergeleitet werden.</target>
+      </trans-unit>
+
+      <trans-unit id="result.invalidTarget" xml:space="preserve">
+        <source>Enter a path or a web address that differs from the requested one.</source>
+        <target>Gib einen Pfad oder eine Webadresse an, die vom aufgerufenen Pfad abweicht.</target>
+      </trans-unit>
+
+      <trans-unit id="pager.previous" xml:space="preserve">
+        <source>Previous</source>
+        <target>Zurück</target>
+      </trans-unit>
+
+      <trans-unit id="pager.next" xml:space="preserve">
+        <source>Next</source>
+        <target>Weiter</target>
+      </trans-unit>
+
+      <trans-unit id="pager.position" xml:space="preserve">
+        <source>Page {0} of {1}</source>
+        <target>Seite {0} von {1}</target>
+      </trans-unit>
+    </body>
+  </file>
+</xliff>

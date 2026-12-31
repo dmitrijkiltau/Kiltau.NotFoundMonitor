@@ -1,0 +1,14 @@
+Neos:
+  Flow:
+    http:
+      middlewares:
+        'Kiltau.NotFoundMonitor:record':
+          # what routing did not match and no redirect answered leads nowhere
+          position: 'after redirect'
+          middleware: 'Kiltau\NotFoundMonitor\Http\RecordingMiddleware'
+    persistence:
+      doctrine:
+        migrations:
+          # the table has no entity, doctrine:migrationgenerate would want to drop it
+          ignoredTables:
+            'kiltau_notfound_request': true

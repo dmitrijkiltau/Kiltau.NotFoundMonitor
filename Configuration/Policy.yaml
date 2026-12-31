@@ -1,0 +1,21 @@
+privilegeTargets:
+  'Neos\Neos\Security\Authorization\Privilege\ModulePrivilege':
+    'Kiltau.NotFoundMonitor:Backend.Module.Management.NotFoundMonitor':
+      label: General access to the not found module
+      matcher: 'management/notFoundMonitor'
+  # the controller checks this one itself, before every action below
+  'Neos\Flow\Security\Authorization\Privilege\Method\MethodPrivilege':
+    'Kiltau.NotFoundMonitor:Manage':
+      label: Create redirects and ignore paths
+      matcher: 'method(Kiltau\NotFoundMonitor\Controller\NotFoundMonitorController->(form|createRedirect|ignore|delete)Action())'
+
+roles:
+  'Neos.Neos:AbstractEditor':
+    privileges:
+      - privilegeTarget: 'Kiltau.NotFoundMonitor:Backend.Module.Management.NotFoundMonitor'
+        permission: GRANT
+  # redirects take effect at once, without publishing
+  'Neos.Neos:LivePublisher':
+    privileges:
+      - privilegeTarget: 'Kiltau.NotFoundMonitor:Manage'
+        permission: GRANT

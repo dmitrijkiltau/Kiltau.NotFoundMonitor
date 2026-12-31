@@ -1,0 +1,27 @@
+Neos:
+  Neos:
+    modules:
+      management:
+        submodules:
+          notFoundMonitor:
+            label: 'Kiltau.NotFoundMonitor:Main:module.label'
+            description: 'Kiltau.NotFoundMonitor:Main:module.description'
+            controller: 'Kiltau\NotFoundMonitor\Controller\NotFoundMonitorController'
+            icon: 'fas fa-unlink'
+            mainStylesheet: 'Lite'
+            additionalResources:
+              # htmx, its error messages and the shared module styles come with the workspace module
+              javaScripts:
+                HtmxLibrary: 'resource://Neos.Workspace.Ui/Public/Scripts/htmx.min.js'
+                Module: 'resource://Neos.Workspace.Ui/Public/Scripts/Module.js'
+                NotFoundMonitor: 'resource://Kiltau.NotFoundMonitor/Public/Scripts/Main.js'
+              styleSheets:
+                Module: 'resource://Neos.Workspace.Ui/Public/Styles/Module.css'
+                NotFoundMonitor: 'resource://Kiltau.NotFoundMonitor/Public/Styles/Main.css'
+
+    # the menu of the user interface translates the module label itself
+    userInterface:
+      translation:
+        autoInclude:
+          Kiltau.NotFoundMonitor:
+            - Main
