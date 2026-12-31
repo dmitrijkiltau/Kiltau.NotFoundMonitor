@@ -2,6 +2,8 @@
 
 A Neos backend module, *Management → Not found*, that lists requested addresses that don't exist, suggests a target page and creates the redirect.
 
+![The list of missing addresses with filters on the left, suggested target pages and the redirect form of one address opened](Documentation/not-found-monitor.png)
+
 ## Setup
 
 ```bash
