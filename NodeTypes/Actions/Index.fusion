@@ -33,24 +33,11 @@ Kiltau.NotFoundMonitor.NotFoundMonitorController.index = Neos.Fusion:Component {
         referrerCounts={referrerCounts}
       />
       <Kiltau.ModuleUi:Component.Results refreshOn="notFoundChanged" refreshUri={props.selfUri}>
-        <table @if={Array.length(requests) > 0} class="ui-table ui-table--filled">
-          <thead>
-            <tr>
-              <th scope="col">{props.i18n.id('column.path').translate()}</th>
-              <th scope="col">{props.i18n.id('column.host').translate()}</th>
-              <th scope="col" class="ui-table__number">{props.i18n.id('column.hits').translate()}</th>
-              <th scope="col">{props.i18n.id('column.lastSeen').translate()}</th>
-              <th scope="col">{props.i18n.id('column.referrer').translate()}</th>
-              <th scope="col">{props.i18n.id('column.suggestion').translate()}</th>
-              <th scope="col" @if={canManage}><span class="ui-hidden">{props.i18n.id('column.actions').translate()}</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <Neos.Fusion:Loop items={requests} itemName="entry">
-              <Kiltau.NotFoundMonitor:Component.Request entry={entry} canManage={canManage}/>
-            </Neos.Fusion:Loop>
-          </tbody>
-        </table>
+        <ul @if={Array.length(requests) > 0} class="ui-rows">
+          <Neos.Fusion:Loop items={requests} itemName="entry">
+            <Kiltau.NotFoundMonitor:Component.Request entry={entry} canManage={canManage} showHost={Array.length(hosts) > 1}/>
+          </Neos.Fusion:Loop>
+        </ul>
         <Kiltau.ModuleUi:Component.Empty
           @if={Array.length(requests) == 0}
           text={props.i18n.id(status == 'open' && !host && !text && !referrer ? 'list.empty' : 'list.emptyFiltered').translate()}

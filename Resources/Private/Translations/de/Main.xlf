@@ -57,24 +57,9 @@
         <target>Alle</target>
       </trans-unit>
 
-      <trans-unit id="column.path" xml:space="preserve">
-        <source>Path</source>
-        <target>Pfad</target>
-      </trans-unit>
-
       <trans-unit id="column.host" xml:space="preserve">
         <source>Host</source>
         <target>Host</target>
-      </trans-unit>
-
-      <trans-unit id="column.hits" xml:space="preserve">
-        <source>Hits</source>
-        <target>Aufrufe</target>
-      </trans-unit>
-
-      <trans-unit id="column.lastSeen" xml:space="preserve">
-        <source>Last requested</source>
-        <target>Zuletzt aufgerufen</target>
       </trans-unit>
 
       <trans-unit id="column.referrer" xml:space="preserve">
@@ -85,11 +70,6 @@
       <trans-unit id="column.suggestion" xml:space="preserve">
         <source>Suggestion</source>
         <target>Vorschlag</target>
-      </trans-unit>
-
-      <trans-unit id="column.actions" xml:space="preserve">
-        <source>Actions</source>
-        <target>Aktionen</target>
       </trans-unit>
 
       <trans-unit id="list.empty" xml:space="preserve">
@@ -105,6 +85,21 @@
       <trans-unit id="list.cannotRedirect" xml:space="preserve">
         <source>Cannot be redirected</source>
         <target>Nicht weiterleitbar</target>
+      </trans-unit>
+
+      <trans-unit id="list.hit" xml:space="preserve">
+        <source>1 hit</source>
+        <target>1 Aufruf</target>
+      </trans-unit>
+
+      <trans-unit id="list.hits" xml:space="preserve">
+        <source>{0} hits</source>
+        <target>{0} Aufrufe</target>
+      </trans-unit>
+
+      <trans-unit id="list.suggestion" xml:space="preserve">
+        <source>Suggestion: {0}</source>
+        <target>Vorschlag: {0}</target>
       </trans-unit>
 
       <trans-unit id="action.redirect" xml:space="preserve">

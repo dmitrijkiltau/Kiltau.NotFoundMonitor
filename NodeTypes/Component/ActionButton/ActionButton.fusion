@@ -8,6 +8,7 @@ prototype(Kiltau.NotFoundMonitor:Component.ActionButton) < prototype(Neos.Fusion
   hash = ''
   /// asked before, NULL to post without asking
   question = null
+  isDisabled = false
 
   @private.uri = Neos.Fusion:ActionUri {
     action = ${props.action}
@@ -19,8 +20,9 @@ prototype(Kiltau.NotFoundMonitor:Component.ActionButton) < prototype(Neos.Fusion
     <Kiltau.ModuleUi:Component.Button
       label={props.label}
       icon={props.icon}
-      isSmall={true}
       isIconOnly={true}
+      className="ui-row__action"
+      attributes.disabled={props.isDisabled ? true : null}
       attributes.hx-post={private.uri}
       attributes.hx-confirm={props.question}
       attributes.hx-target="#ui-message"

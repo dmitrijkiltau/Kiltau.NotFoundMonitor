@@ -1,29 +1,30 @@
 ##
-# The row of one address, and the empty one its redirect form is loaded into
+# The row of one address. Opened, it shows what is known about it and loads the redirect form.
 #
 prototype(Kiltau.NotFoundMonitor:Component.Request) < prototype(Neos.Fusion:Component) {
   entry = null
   canManage = false
+  /// naming the only host on every row would say nothing
+  showHost = false
 
   @private {
     i18n = ${I18n.id('').source('Main').package('Kiltau.NotFoundMonitor')}
-    formId = ${'notfound-form-' + props.entry.hash}
     formUri = Neos.Fusion:ActionUri {
       action = 'form'
       format = 'htmx'
       arguments = ${{hash: props.entry.hash}}
     }
     // not through i18n above, its calls share one object
-    create = ${I18n.translate('action.redirect', null, [], 'Main', 'Kiltau.NotFoundMonitor')}
     ignore = ${I18n.translate('action.ignore', null, [], 'Main', 'Kiltau.NotFoundMonitor')}
     delete = ${I18n.translate('action.delete', null, [], 'Main', 'Kiltau.NotFoundMonitor')}
     deleteQuestion = ${I18n.translate('action.deleteQuestion', null, [], 'Main', 'Kiltau.NotFoundMonitor')}
   }
 
   renderer = afx`
-    <tr>
-      <th scope="row">
-        {String.htmlSpecialChars(props.entry.path)}
+    <Kiltau.ModuleUi:Component.Row detailsId={'notfound-details-' + props.entry.hash}>
+      <span class="ui-title">
+        <Kiltau.ModuleUi:Component.Icon icon="unlink"/>
+        <span>{String.htmlSpecialChars(props.entry.path)}</span>
         <Kiltau.ModuleUi:Component.Status
           @if={props.entry.status != 'open'}
           label={private.i18n.id('status.' + props.entry.status).translate()}
@@ -34,44 +35,61 @@ prototype(Kiltau.NotFoundMonitor:Component.Request) < prototype(Neos.Fusion:Comp
           label={private.i18n.id('list.cannotRedirect').translate()}
           tone="warning"
         />
-      </th>
-      <td class="ui-table__nowrap" data-label={I18n.translate('column.host', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{String.htmlSpecialChars(props.entry.host)}</td>
-      <td class="ui-table__number" data-label={I18n.translate('column.hits', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.hits}</td>
-      <td class="ui-table__nowrap" data-label={I18n.translate('column.lastSeen', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.lastSeen}</td>
-      <td data-label={I18n.translate('column.referrer', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.referrer ? String.htmlSpecialChars(props.entry.referrer) : '–'}</td>
-      <td data-label={I18n.translate('column.suggestion', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.suggestion ? String.htmlSpecialChars(props.entry.suggestion) : '–'}</td>
-      <td @if={props.canManage} class="ui-table__actions">
-        <Kiltau.ModuleUi:Component.Button
-          @if={props.entry.canRedirect && props.entry.status != 'redirected'}
-          label={private.create}
-          icon="share"
-          isSmall={true}
-          isIconOnly={true}
-          className="ui-toggle"
-          attributes.aria-expanded="false"
-          attributes.aria-controls={private.formId}
-          attributes.hx-get={private.formUri}
-          attributes.hx-target={'#' + private.formId + ' > td'}
-          attributes.hx-trigger="click once"
+      </span>
+      <span class="ui-meta">
+        <Kiltau.ModuleUi:Component.Status
+          @if={props.entry.suggestion}
+          label={private.i18n.id('list.suggestion').arguments([props.entry.suggestion]).translate()}
+          tone="info"
         />
+        <Kiltau.ModuleUi:Component.Status @if={props.showHost} label={props.entry.host}/>
+        <Kiltau.ModuleUi:Component.Status
+          label={private.i18n.id(props.entry.hits == 1 ? 'list.hit' : 'list.hits').arguments([props.entry.hits]).translate()}
+        />
+        <Kiltau.ModuleUi:Component.Status label={props.entry.lastSeen}/>
+      </span>
+      <Neos.Fusion:Fragment @path="details">
+        <dl class="ui-facts">
+          <div>
+            <dt>{private.i18n.id('column.host').translate()}</dt>
+            <dd>{String.htmlSpecialChars(props.entry.host)}</dd>
+          </div>
+          <div>
+            <dt>{private.i18n.id('column.referrer').translate()}</dt>
+            <dd>{props.entry.referrer ? String.htmlSpecialChars(props.entry.referrer) : '–'}</dd>
+          </div>
+          <div>
+            <dt>{private.i18n.id('column.suggestion').translate()}</dt>
+            <dd>{props.entry.suggestion ? String.htmlSpecialChars(props.entry.suggestion) : '–'}</dd>
+          </div>
+        </dl>
+        <!-- loads once the row is opened, since hidden elements don't intersect -->
+        <div
+          @if={props.canManage && props.entry.canRedirect && props.entry.status != 'redirected'}
+          class="notfound-form"
+          hx-get={private.formUri}
+          hx-trigger="intersect once"
+          hx-swap="innerHTML"
+        ></div>
+      </Neos.Fusion:Fragment>
+      <Neos.Fusion:Fragment @path="actions">
         <Kiltau.NotFoundMonitor:Component.ActionButton
-          @if={props.entry.status == 'open'}
+          @if={props.canManage}
           action="ignore"
           icon="eye-slash"
           label={private.ignore}
           hash={props.entry.hash}
+          isDisabled={props.entry.status != 'open'}
         />
         <Kiltau.NotFoundMonitor:Component.ActionButton
+          @if={props.canManage}
           action="delete"
           icon="trash"
           label={private.delete}
           question={private.deleteQuestion}
           hash={props.entry.hash}
         />
-      </td>
-    </tr>
-    <tr @if={props.canManage} id={private.formId} hidden={true}>
-      <td colspan="7"></td>
-    </tr>
+      </Neos.Fusion:Fragment>
+    </Kiltau.ModuleUi:Component.Row>
   `
 }

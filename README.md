@@ -1,52 +1,44 @@
 # Kiltau.NotFoundMonitor
 
-A Neos backend module, *Management → Not found*, that lists requested addresses that don't exist, suggests a target page and creates the redirect.
+A backend module for Neos CMS, *Management → Not found*, that lists requested addresses that don't exist, suggests a target page and creates the redirect.
 
 ![The list of missing addresses with filters on the left, suggested target pages and the redirect form of one address opened](Documentation/not-found-monitor.png)
 
-## Setup
+## Requirements
+
+- Neos 9.2 or later (9.x), MySQL or MariaDB
+- A redirect storage for `neos/redirecthandler`, such as `neos/redirecthandler-databasestorage`
+
+## Installation
+
+Run these in the root of your Neos installation:
 
 ```bash
+composer require kiltau/not-found-monitor neos/redirecthandler-databasestorage
+./flow flow:cache:flush
 ./flow doctrine:migrate
+./flow resource:publish
 ```
 
-Run the cleanup daily:
+Then run the cleanup daily, for example with cron:
 
 ```bash
 ./flow notfound:cleanup
 ```
 
-It needs a redirect storage such as `neos/redirecthandler-databasestorage`, and MySQL or MariaDB. `Neos.RedirectHandler.UI` is not required. With it installed, the redirects can be edited there.
-
 ## What is recorded
 
-A middleware runs after the one of `Neos.RedirectHandler`. A `GET` or `HEAD` request that routing did not match and no redirect answered is counted and passed on unchanged. Unknown and hidden pages are both of this kind.
+A `GET` or `HEAD` request for an unknown or hidden page is counted, unless a redirect answers it. There is one entry per host and path, with the latest referrer.
 
-| Rule | Detail |
-|---|---|
-| One entry per host and path | Repeated requests raise a counter. Slashes at both ends don't count |
-| Query string | Removed from the path and the referrer |
-| Personal data | No IP address, user agent or cookie is stored. User names and passwords are removed from referrers |
-| Referrer | The latest one sent, a request without one keeps it |
-| Ignored paths | By default `*.php`, `wp-*`, `.env*`, `.git` and `neos/*` |
-| Length | Paths over 500 characters are not recorded |
-| Size | At most 5,000 entries. When full, only the listed addresses are counted |
-| Retention | `notfound:cleanup` removes entries not requested for 90 days |
-| Failure | An error while recording is logged and does not affect the response |
+- No IP address, user agent or cookie is stored. Query strings are removed, as are user names and passwords in referrers.
+- `*.php`, `wp-*`, `.env*`, `.git`, `neos/*` and paths over 500 characters are not recorded.
+- There are at most 5,000 entries. When full, only listed addresses are counted.
+- The cleanup removes entries not requested for 90 days.
+- A redirected address that is requested again becomes open: its redirect is gone. An ignored one stays ignored.
 
-A redirected address that is requested again becomes open, which shows that its redirect is gone. An ignored one stays ignored.
+## Suggestions and redirects
 
-## Suggestions
-
-The requested path is compared with the pages of the live site in the language of the path, which is told by its first segment. File extensions are left out, and `ü` equals `ue`. The first rule with a result wins:
-
-1. A page with the same last segment in another place.
-2. A page whose last segment differs only slightly.
-3. A page whose last segment or title shares most of the words.
-
-Without a result nothing is suggested. Any other page can be chosen, or a path or web address typed. Suggestions are computed when the module is opened.
-
-A node type can be left out, as shortcuts are. The pages below are still suggested.
+Suggested are pages of the live site, in the language of the requested path, with a similar path or title. Any other page or address can be chosen. A node type can be left out of the suggestions:
 
 ```yaml
 'Vendor.Site:Document.NotFoundPage':
@@ -55,9 +47,7 @@ A node type can be left out, as shortcuts are. The pages below are still suggest
       suggest: false
 ```
 
-## Redirects
-
-A redirect is created for the host of the entry, with status 301 or 302, and takes effect at once. The user is stored as its creator. Paths that the validation of `Neos.RedirectHandler` rejects are marked and can only be ignored or deleted.
+A redirect (301 or 302) applies to the host of the entry and takes effect at once. Addresses that `Neos.RedirectHandler` rejects are marked and can only be ignored or deleted. With `neos/redirecthandler-ui` installed, redirects can be edited there.
 
 ## Access
 
@@ -90,14 +80,7 @@ Kiltau:
 
 ## Development
 
-Fusion is in `NodeTypes/`: one prototype per file in `Component/<Name>/`, controller views in `Actions/`. The frame of the module, its filters, buttons and htmx come from `kiltau/module-ui`.
-
-The source of the script is in `Resources/Private/`. The built files in `Resources/Public/` are committed, so that installations need no asset build. After changing a source, run in the package directory and commit the result:
-
-```bash
-npm install
-npm run build
-```
+The module is built on `kiltau/module-ui`. The built files in `Resources/Public/` are committed: after changing a source, run `npm install && npm run build` in the package directory.
 
 ## License
 
