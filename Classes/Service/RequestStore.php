@@ -92,6 +92,31 @@ class RequestStore
         return $this->dbal->fetchFirstColumn('SELECT DISTINCT host FROM ' . self::TABLE . ' ORDER BY host');
     }
 
+    /**
+     * @return array<string,int> by status, without those that no address has
+     */
+    public function countByStatus(?string $host, string $text, ?bool $hasReferrer): array
+    {
+        return $this->countBy('status', self::conditions(null, $host, $text, $hasReferrer));
+    }
+
+    /**
+     * @return array<string,int> by host, without those that no address matches
+     */
+    public function countByHost(?Status $status, string $text, ?bool $hasReferrer): array
+    {
+        return $this->countBy('host', self::conditions($status, null, $text, $hasReferrer));
+    }
+
+    /**
+     * @return array{with: int, without: int} addresses with and without a referrer
+     */
+    public function countByReferrer(?Status $status, ?string $host, string $text): array
+    {
+        $counts = $this->countBy('(referrer <> \'\')', self::conditions($status, $host, $text, null));
+        return ['with' => $counts[1] ?? 0, 'without' => $counts[0] ?? 0];
+    }
+
     public function setStatus(string $hash, Status $status): void
     {
         $this->dbal->update(self::TABLE, ['status' => $status->value], ['hash' => $hash]);
@@ -111,6 +136,19 @@ class RequestStore
             'DELETE FROM ' . self::TABLE . ' WHERE last_seen < :date',
             ['date' => self::format($date)]
         );
+    }
+
+    /**
+     * @param array{string, array<string,string>} $conditions
+     * @return array<int|string,int>
+     */
+    private function countBy(string $expression, array $conditions): array
+    {
+        [$where, $parameters] = $conditions;
+        return array_map('intval', $this->dbal->fetchAllKeyValue(
+            'SELECT ' . $expression . ', COUNT(*) FROM ' . self::TABLE . $where . ' GROUP BY 1',
+            $parameters
+        ));
     }
 
     private static function hash(string $host, string $path): string

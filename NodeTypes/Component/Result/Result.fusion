@@ -8,8 +8,9 @@ prototype(Kiltau.NotFoundMonitor:Component.Result) < prototype(Neos.Fusion:Compo
   @private.i18n = ${I18n.id('').source('Main').package('Kiltau.NotFoundMonitor')}
 
   renderer = afx`
-    <span class={'notfound-result notfound-result--' + props.result}>
-      {private.i18n.id('result.' + props.result).translate()}
-    </span>
+    <Kiltau.ModuleUi:Component.Message
+      text={private.i18n.id('result.' + props.result).translate()}
+      tone={props.result == 'invalidSource' || props.result == 'invalidTarget' ? 'danger' : 'success'}
+    />
   `
 }

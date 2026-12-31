@@ -12,11 +12,6 @@
         <target>Listet aufgerufene Adressen, die es nicht gibt, und legt Weiterleitungen dafür an</target>
       </trans-unit>
 
-      <trans-unit id="filter.label" xml:space="preserve">
-        <source>Filter</source>
-        <target>Filter</target>
-      </trans-unit>
-
       <trans-unit id="filter.status" xml:space="preserve">
         <source>Status</source>
         <target>Status</target>
@@ -40,11 +35,6 @@
       <trans-unit id="filter.referrer.without" xml:space="preserve">
         <source>Without referrer</source>
         <target>Ohne Verweis</target>
-      </trans-unit>
-
-      <trans-unit id="filter.reset" xml:space="preserve">
-        <source>Reset filters</source>
-        <target>Filter zurücksetzen</target>
       </trans-unit>
 
       <trans-unit id="status.open" xml:space="preserve">
@@ -192,20 +182,6 @@
         <target>Gib einen Pfad oder eine Webadresse an, die vom aufgerufenen Pfad abweicht.</target>
       </trans-unit>
 
-      <trans-unit id="pager.previous" xml:space="preserve">
-        <source>Previous</source>
-        <target>Zurück</target>
-      </trans-unit>
-
-      <trans-unit id="pager.next" xml:space="preserve">
-        <source>Next</source>
-        <target>Weiter</target>
-      </trans-unit>
-
-      <trans-unit id="pager.position" xml:space="preserve">
-        <source>Page {0} of {1}</source>
-        <target>Seite {0} von {1}</target>
-      </trans-unit>
     </body>
   </file>
 </xliff>

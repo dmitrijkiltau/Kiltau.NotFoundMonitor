@@ -60,17 +60,28 @@ class NotFoundMonitorController extends AbstractModuleController
         $text = trim($text);
         $referrer = in_array($referrer, ['with', 'without'], true) ? $referrer : '';
 
-        $filter = [
-            Status::tryFrom($status),
-            $host === '' ? null : $host,
-            $text,
-            $referrer === '' ? null : $referrer === 'with',
-        ];
+        $statusFilter = Status::tryFrom($status);
+        $hostFilter = $host === '' ? null : $host;
+        $referrerFilter = $referrer === '' ? null : $referrer === 'with';
+        $filter = [$statusFilter, $hostFilter, $text, $referrerFilter];
         $count = $this->requests->count(...$filter);
         $pageCount = max(1, (int)ceil($count / self::PAGE_SIZE));
         $page = min(max(1, $page), $pageCount);
 
+        // what each choice would list, with the other filters as they are
+        $byStatus = $this->requests->countByStatus($hostFilter, $text, $referrerFilter);
+        $statusCounts = [self::ALL => array_sum($byStatus)];
+        foreach (Status::cases() as $case) {
+            $statusCounts[$case->value] = $byStatus[$case->value] ?? 0;
+        }
+        $byHost = $this->requests->countByHost($statusFilter, $text, $referrerFilter);
+        $byReferrer = $this->requests->countByReferrer($statusFilter, $hostFilter, $text);
+
         $this->view->assignMultiple([
+            'statusCounts' => $statusCounts,
+            'hostCounts' => ['' => array_sum($byHost)]
+                + array_map(static fn (string $name) => $byHost[$name] ?? 0, array_combine($hosts, $hosts)),
+            'referrerCounts' => ['' => array_sum($byReferrer)] + $byReferrer,
             'requests' => array_map(
                 $this->row(...),
                 $this->requests->find(...$filter, limit: self::PAGE_SIZE, offset: ($page - 1) * self::PAGE_SIZE)
@@ -122,7 +133,7 @@ class NotFoundMonitorController extends AbstractModuleController
         );
         if ($result === 'created') {
             // beside the form, which disappears with its row
-            $this->response->setHttpHeader('HX-Retarget', '#notfound-message');
+            $this->response->setHttpHeader('HX-Retarget', '#ui-message');
             $this->response->setHttpHeader('HX-Trigger', 'notFoundChanged');
         }
         $this->view->assign('result', $result);

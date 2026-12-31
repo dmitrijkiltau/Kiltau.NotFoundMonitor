@@ -6,65 +6,63 @@ Kiltau.NotFoundMonitor.NotFoundMonitorController.index = Neos.Fusion:Component {
     format = 'html'
     arguments = ${{status: status, host: host, text: text, referrer: referrer, page: page}}
   }
+  previousUri = Neos.Fusion:ActionUri {
+    @if.hasPrevious = ${page > 1}
+    action = 'index'
+    format = 'html'
+    arguments = ${{status: status, host: host, text: text, referrer: referrer, page: page - 1}}
+  }
+  nextUri = Neos.Fusion:ActionUri {
+    @if.hasNext = ${page < pageCount}
+    action = 'index'
+    format = 'html'
+    arguments = ${{status: status, host: host, text: text, referrer: referrer, page: page + 1}}
+  }
 
   renderer = afx`
-    <Neos.Workspace.Ui:Component.HTMXConfig/>
-    <Neos.Workspace.Ui:Component.Indicator/>
-    <section id="notfound-module-content" hx-indicator="#indicator">
-      <main class="neos-content neos-container-fluid">
-        <div class="notfound-layout">
-          <button type="button" class="neos-button notfound-sidebar-toggle" aria-expanded="false" aria-controls="notfound-sidebar">
-            <Neos.Workspace.Ui:Component.Icon icon="filter"/>
-            {props.i18n.id('filter.label').translate()}
-          </button>
-          <aside id="notfound-sidebar" class="notfound-sidebar">
-          <Kiltau.NotFoundMonitor:Component.Filter status={status} host={host} hosts={hosts} text={text} referrer={referrer}/>
-          </aside>
-          <div class="notfound-main">
-          <div id="notfound-message" role="status"></div>
-          <div
-            id="notfound-results"
-            hx-get={props.selfUri}
-            hx-trigger="notFoundChanged from:body"
-            hx-target="this"
-            hx-select="#notfound-results"
-            hx-swap="outerHTML"
-            hx-disinherit="*"
-          >
-            <table @if={Array.length(requests) > 0} class="notfound-table">
-              <thead>
-                <tr>
-                  <th scope="col">{props.i18n.id('column.path').translate()}</th>
-                  <th scope="col">{props.i18n.id('column.host').translate()}</th>
-                  <th scope="col" class="notfound-number">{props.i18n.id('column.hits').translate()}</th>
-                  <th scope="col">{props.i18n.id('column.lastSeen').translate()}</th>
-                  <th scope="col">{props.i18n.id('column.referrer').translate()}</th>
-                  <th scope="col">{props.i18n.id('column.suggestion').translate()}</th>
-                  <th scope="col" @if={canManage}><span class="notfound-hidden">{props.i18n.id('column.actions').translate()}</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                <Neos.Fusion:Loop items={requests} itemName="entry">
-                  <Kiltau.NotFoundMonitor:Component.Request entry={entry} canManage={canManage}/>
-                </Neos.Fusion:Loop>
-              </tbody>
-            </table>
-            <p @if={Array.length(requests) == 0} class="notfound-empty">
-              {props.i18n.id(status == 'open' && !host && !text && !referrer ? 'list.empty' : 'list.emptyFiltered').translate()}
-            </p>
-            <Kiltau.NotFoundMonitor:Component.Pager
-              @if={pageCount > 1}
-              status={status}
-              host={host}
-              text={text}
-              referrer={referrer}
-              page={page}
-              pageCount={pageCount}
-            />
-          </div>
-          </div>
-        </div>
-      </main>
-    </section>
+    <Kiltau.ModuleUi:Component.Module>
+      <Kiltau.NotFoundMonitor:Component.Filter
+        @path="sidebar"
+        status={status}
+        statusCounts={statusCounts}
+        host={host}
+        hosts={hosts}
+        hostCounts={hostCounts}
+        text={text}
+        referrer={referrer}
+        referrerCounts={referrerCounts}
+      />
+      <Kiltau.ModuleUi:Component.Results refreshOn="notFoundChanged" refreshUri={props.selfUri}>
+        <table @if={Array.length(requests) > 0} class="ui-table ui-table--filled">
+          <thead>
+            <tr>
+              <th scope="col">{props.i18n.id('column.path').translate()}</th>
+              <th scope="col">{props.i18n.id('column.host').translate()}</th>
+              <th scope="col" class="ui-table__number">{props.i18n.id('column.hits').translate()}</th>
+              <th scope="col">{props.i18n.id('column.lastSeen').translate()}</th>
+              <th scope="col">{props.i18n.id('column.referrer').translate()}</th>
+              <th scope="col">{props.i18n.id('column.suggestion').translate()}</th>
+              <th scope="col" @if={canManage}><span class="ui-hidden">{props.i18n.id('column.actions').translate()}</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <Neos.Fusion:Loop items={requests} itemName="entry">
+              <Kiltau.NotFoundMonitor:Component.Request entry={entry} canManage={canManage}/>
+            </Neos.Fusion:Loop>
+          </tbody>
+        </table>
+        <Kiltau.ModuleUi:Component.Empty
+          @if={Array.length(requests) == 0}
+          text={props.i18n.id(status == 'open' && !host && !text && !referrer ? 'list.empty' : 'list.emptyFiltered').translate()}
+        />
+        <Kiltau.ModuleUi:Component.Pager
+          @if={pageCount > 1}
+          page={page}
+          pageCount={pageCount}
+          previousUri={props.previousUri}
+          nextUri={props.nextUri}
+        />
+      </Kiltau.ModuleUi:Component.Results>
+    </Kiltau.ModuleUi:Component.Module>
   `
 }

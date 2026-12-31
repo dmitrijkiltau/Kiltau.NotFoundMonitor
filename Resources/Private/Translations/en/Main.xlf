@@ -10,10 +10,6 @@
         <source>Lists requested addresses that don’t exist and creates redirects for them</source>
       </trans-unit>
 
-      <trans-unit id="filter.label" xml:space="preserve">
-        <source>Filter</source>
-      </trans-unit>
-
       <trans-unit id="filter.status" xml:space="preserve">
         <source>Status</source>
       </trans-unit>
@@ -32,10 +28,6 @@
 
       <trans-unit id="filter.referrer.without" xml:space="preserve">
         <source>Without referrer</source>
-      </trans-unit>
-
-      <trans-unit id="filter.reset" xml:space="preserve">
-        <source>Reset filters</source>
       </trans-unit>
 
       <trans-unit id="status.open" xml:space="preserve">
@@ -154,17 +146,6 @@
         <source>Enter a path or a web address that differs from the requested one.</source>
       </trans-unit>
 
-      <trans-unit id="pager.previous" xml:space="preserve">
-        <source>Previous</source>
-      </trans-unit>
-
-      <trans-unit id="pager.next" xml:space="preserve">
-        <source>Next</source>
-      </trans-unit>
-
-      <trans-unit id="pager.position" xml:space="preserve">
-        <source>Page {0} of {1}</source>
-      </trans-unit>
     </body>
   </file>
 </xliff>

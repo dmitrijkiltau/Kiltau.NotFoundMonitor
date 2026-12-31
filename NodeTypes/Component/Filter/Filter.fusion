@@ -3,97 +3,68 @@
 #
 prototype(Kiltau.NotFoundMonitor:Component.Filter) < prototype(Neos.Fusion:Component) {
   status = 'open'
+  statusCounts = ${{}}
   host = ''
   hosts = ${[]}
+  hostCounts = ${{}}
   text = ''
   referrer = ''
+  referrerCounts = ${{}}
 
-  @private {
-    i18n = ${I18n.id('').source('Main').package('Kiltau.NotFoundMonitor')}
-    indexUri = Neos.Fusion:ActionUri {
-      action = 'index'
-      format = 'html'
-    }
-  }
+  @private.i18n = ${I18n.id('').source('Main').package('Kiltau.NotFoundMonitor')}
 
   renderer = afx`
-    <form
-      class="notfound-filter"
-      action={private.indexUri}
-      method="get"
-      aria-label={private.i18n.id('filter.label').translate()}
-      hx-get={private.indexUri}
-      hx-trigger="change, submit"
-      hx-target="#notfound-results"
-      hx-select="#notfound-results"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-    >
-      <label class="notfound-facet notfound-search">
-        <span>{private.i18n.id('filter.text').translate()}</span>
-        <input type="search" name="moduleArguments[text]" value={props.text}/>
-      </label>
-      <fieldset class="notfound-facet">
-        <legend>{private.i18n.id('filter.status').translate()}</legend>
-        <ul>
-          <Neos.Fusion:Loop items={['open', 'redirected', 'ignored', 'all']} itemName="option">
-            <Kiltau.NotFoundMonitor:Component.Choice
-              name="moduleArguments[status]"
-              optionValue={option}
-              label={private.i18n.id('status.' + option).translate()}
-              isChecked={props.status == option}
-            />
-          </Neos.Fusion:Loop>
-        </ul>
-      </fieldset>
-      <fieldset class="notfound-facet">
-        <legend>{private.i18n.id('column.referrer').translate()}</legend>
-        <ul>
-          <Kiltau.NotFoundMonitor:Component.Choice
+    <Kiltau.ModuleUi:Component.Filter isFiltered={props.status != 'open' || props.host != '' || props.text != '' || props.referrer != ''}>
+      <Kiltau.ModuleUi:Component.SearchField
+        name="moduleArguments[text]"
+        value={props.text}
+        label={private.i18n.id('filter.text').translate()}
+      />
+      <Kiltau.ModuleUi:Component.Facet legend={private.i18n.id('filter.status').translate()}>
+        <Neos.Fusion:Loop items={['open', 'redirected', 'ignored', 'all']} itemName="option">
+          <Kiltau.ModuleUi:Component.Choice
+            name="moduleArguments[status]"
+            optionValue={option}
+            label={private.i18n.id('status.' + option).translate()}
+            count={props.statusCounts[option]}
+            isChecked={props.status == option}
+          />
+        </Neos.Fusion:Loop>
+      </Kiltau.ModuleUi:Component.Facet>
+      <Kiltau.ModuleUi:Component.Facet legend={private.i18n.id('column.referrer').translate()}>
+        <Kiltau.ModuleUi:Component.Choice
+          name="moduleArguments[referrer]"
+          label={private.i18n.id('filter.any').translate()}
+          count={props.referrerCounts['']}
+          isChecked={props.referrer == ''}
+        />
+        <Neos.Fusion:Loop items={['with', 'without']} itemName="option">
+          <Kiltau.ModuleUi:Component.Choice
             name="moduleArguments[referrer]"
-            label={private.i18n.id('filter.any').translate()}
-            isChecked={props.referrer == ''}
+            optionValue={option}
+            label={private.i18n.id('filter.referrer.' + option).translate()}
+            count={props.referrerCounts[option]}
+            isChecked={props.referrer == option}
           />
-          <Neos.Fusion:Loop items={['with', 'without']} itemName="option">
-            <Kiltau.NotFoundMonitor:Component.Choice
-              name="moduleArguments[referrer]"
-              optionValue={option}
-              label={private.i18n.id('filter.referrer.' + option).translate()}
-              isChecked={props.referrer == option}
-            />
-          </Neos.Fusion:Loop>
-        </ul>
-      </fieldset>
-      <fieldset @if={Array.length(props.hosts) > 1} class="notfound-facet">
-        <legend>{private.i18n.id('column.host').translate()}</legend>
-        <ul>
-          <Kiltau.NotFoundMonitor:Component.Choice
+        </Neos.Fusion:Loop>
+      </Kiltau.ModuleUi:Component.Facet>
+      <Kiltau.ModuleUi:Component.Facet @if={Array.length(props.hosts) > 1} legend={private.i18n.id('column.host').translate()}>
+        <Kiltau.ModuleUi:Component.Choice
+          name="moduleArguments[host]"
+          label={private.i18n.id('filter.any').translate()}
+          count={props.hostCounts['']}
+          isChecked={props.host == ''}
+        />
+        <Neos.Fusion:Loop items={props.hosts} itemName="option">
+          <Kiltau.ModuleUi:Component.Choice
             name="moduleArguments[host]"
-            label={private.i18n.id('filter.any').translate()}
-            isChecked={props.host == ''}
+            optionValue={option}
+            label={option}
+            count={props.hostCounts[option]}
+            isChecked={props.host == option}
           />
-          <Neos.Fusion:Loop items={props.hosts} itemName="option">
-            <Kiltau.NotFoundMonitor:Component.Choice
-              name="moduleArguments[host]"
-              optionValue={option}
-              label={option}
-              isChecked={props.host == option}
-            />
-          </Neos.Fusion:Loop>
-        </ul>
-      </fieldset>
-      <a
-        class="neos-button"
-        href={private.indexUri}
-        hx-get={private.indexUri}
-        hx-target="#notfound-module-content"
-        hx-select="#notfound-module-content"
-        hx-swap="outerHTML"
-        hx-push-url="true"
-        hx-params="none"
-      >
-        {private.i18n.id('filter.reset').translate()}
-      </a>
-    </form>
+        </Neos.Fusion:Loop>
+      </Kiltau.ModuleUi:Component.Facet>
+    </Kiltau.ModuleUi:Component.Filter>
   `
 }

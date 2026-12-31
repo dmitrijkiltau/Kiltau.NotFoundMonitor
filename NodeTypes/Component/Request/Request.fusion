@@ -24,33 +24,36 @@ prototype(Kiltau.NotFoundMonitor:Component.Request) < prototype(Neos.Fusion:Comp
     <tr>
       <th scope="row">
         {String.htmlSpecialChars(props.entry.path)}
-        <span @if={props.entry.status != 'open'} class={'notfound-badge notfound-badge--' + props.entry.status}>
-          {private.i18n.id('status.' + props.entry.status).translate()}
-        </span>
-        <span @if={!props.entry.canRedirect} class="notfound-badge notfound-badge--invalid">
-          {private.i18n.id('list.cannotRedirect').translate()}
-        </span>
+        <Kiltau.ModuleUi:Component.Status
+          @if={props.entry.status != 'open'}
+          label={private.i18n.id('status.' + props.entry.status).translate()}
+          tone={props.entry.status == 'redirected' ? 'success' : 'muted'}
+        />
+        <Kiltau.ModuleUi:Component.Status
+          @if={!props.entry.canRedirect}
+          label={private.i18n.id('list.cannotRedirect').translate()}
+          tone="warning"
+        />
       </th>
-      <td class="notfound-host" data-label={I18n.translate('column.host', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{String.htmlSpecialChars(props.entry.host)}</td>
-      <td class="notfound-number" data-label={I18n.translate('column.hits', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.hits}</td>
-      <td class="notfound-date" data-label={I18n.translate('column.lastSeen', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.lastSeen}</td>
+      <td class="ui-table__nowrap" data-label={I18n.translate('column.host', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{String.htmlSpecialChars(props.entry.host)}</td>
+      <td class="ui-table__number" data-label={I18n.translate('column.hits', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.hits}</td>
+      <td class="ui-table__nowrap" data-label={I18n.translate('column.lastSeen', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.lastSeen}</td>
       <td data-label={I18n.translate('column.referrer', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.referrer ? String.htmlSpecialChars(props.entry.referrer) : '–'}</td>
       <td data-label={I18n.translate('column.suggestion', null, [], 'Main', 'Kiltau.NotFoundMonitor')}>{props.entry.suggestion ? String.htmlSpecialChars(props.entry.suggestion) : '–'}</td>
-      <td @if={props.canManage} class="notfound-actions">
-        <button
+      <td @if={props.canManage} class="ui-table__actions">
+        <Kiltau.ModuleUi:Component.Button
           @if={props.entry.canRedirect && props.entry.status != 'redirected'}
-          type="button"
-          class="neos-button notfound-toggle"
-          title={private.create}
-          aria-label={private.create}
-          aria-expanded="false"
-          aria-controls={private.formId}
-          hx-get={private.formUri}
-          hx-target={'#' + private.formId + ' > td'}
-          hx-trigger="click once"
-        >
-          <Neos.Workspace.Ui:Component.Icon icon="share"/>
-        </button>
+          label={private.create}
+          icon="share"
+          isSmall={true}
+          isIconOnly={true}
+          className="ui-toggle"
+          attributes.aria-expanded="false"
+          attributes.aria-controls={private.formId}
+          attributes.hx-get={private.formUri}
+          attributes.hx-target={'#' + private.formId + ' > td'}
+          attributes.hx-trigger="click once"
+        />
         <Kiltau.NotFoundMonitor:Component.ActionButton
           @if={props.entry.status == 'open'}
           action="ignore"
@@ -67,7 +70,7 @@ prototype(Kiltau.NotFoundMonitor:Component.Request) < prototype(Neos.Fusion:Comp
         />
       </td>
     </tr>
-    <tr @if={props.canManage} id={private.formId} class="notfound-form-row" hidden={true}>
+    <tr @if={props.canManage} id={private.formId} hidden={true}>
       <td colspan="7"></td>
     </tr>
   `

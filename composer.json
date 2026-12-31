@@ -12,7 +12,7 @@
     "require": {
         "neos/neos": "^9.2",
         "neos/redirecthandler": "^6.0",
-        "neos/workspace-ui": "^9.2"
+        "kiltau/module-ui": "^1.0"
     },
     "autoload": {
         "psr-4": {

@@ -9,29 +9,23 @@ prototype(Kiltau.NotFoundMonitor:Component.ActionButton) < prototype(Neos.Fusion
   /// asked before, NULL to post without asking
   question = null
 
-  @private {
-    uri = Neos.Fusion:ActionUri {
-      action = ${props.action}
-      format = 'htmx'
-      arguments = ${{hash: props.hash}}
-    }
-    csrfHeaders = ${Json.stringify({'X-Flow-Csrftoken': Security.csrfToken()})}
+  @private.uri = Neos.Fusion:ActionUri {
+    action = ${props.action}
+    format = 'htmx'
+    arguments = ${{hash: props.hash}}
   }
 
   renderer = afx`
-    <button
-      type="button"
-      class="neos-button"
-      title={props.label}
-      aria-label={props.label}
-      hx-post={private.uri}
-      hx-headers={private.csrfHeaders}
-      hx-confirm={props.question}
-      hx-target="#notfound-message"
-      hx-swap="innerHTML"
-      hx-disabled-elt="this"
-    >
-      <Neos.Workspace.Ui:Component.Icon icon={props.icon}/>
-    </button>
+    <Kiltau.ModuleUi:Component.Button
+      label={props.label}
+      icon={props.icon}
+      isSmall={true}
+      isIconOnly={true}
+      attributes.hx-post={private.uri}
+      attributes.hx-confirm={props.question}
+      attributes.hx-target="#ui-message"
+      attributes.hx-swap="innerHTML"
+      attributes.hx-disabled-elt="this"
+    />
   `
 }
