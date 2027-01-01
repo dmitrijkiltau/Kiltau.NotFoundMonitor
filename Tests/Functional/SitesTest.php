@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Kiltau\NotFoundMonitor\Tests\Functional;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
 use GuzzleHttp\Psr7\ServerRequest;
 use Kiltau\NotFoundMonitor\Domain\Page;
 use Kiltau\NotFoundMonitor\Domain\Suggester;
@@ -77,6 +79,8 @@ class SitesTest extends FunctionalTestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
+        // an aborted run leaves tables without a migration history, which the migrations fail on
+        (new SchemaTool(self::$bootstrap->getObjectManager()->get(EntityManagerInterface::class)))->dropDatabase();
         // sites and domains are stored in tables that only the migrations create
         $settings = self::$bootstrap->getObjectManager()->get(ConfigurationManager::class)
             ->getConfiguration(ConfigurationManager::CONFIGURATION_TYPE_SETTINGS, 'Neos.Flow');
