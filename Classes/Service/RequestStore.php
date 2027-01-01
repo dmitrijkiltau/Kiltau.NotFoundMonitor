@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kiltau\NotFoundMonitor\Service;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Kiltau\NotFoundMonitor\Domain\RecordedRequest;
 use Kiltau\NotFoundMonitor\Domain\Status;
@@ -65,23 +66,28 @@ class RequestStore
     /**
      * Most requested first
      *
+     * @param list<string> $hosts those to look at
      * @param bool|null $hasReferrer NULL for both
      * @return list<RecordedRequest>
      */
-    public function find(?Status $status, ?string $host, string $text, ?bool $hasReferrer, int $limit, int $offset): array
+    public function find(array $hosts, ?Status $status, ?string $host, string $text, ?bool $hasReferrer, int $limit, int $offset): array
     {
-        [$where, $parameters] = self::conditions($status, $host, $text, $hasReferrer);
+        [$where, $parameters, $types] = self::conditions($hosts, $status, $host, $text, $hasReferrer);
         return array_map(self::request(...), $this->dbal->fetchAllAssociative(
             'SELECT * FROM ' . self::TABLE . $where . ' ORDER BY hits DESC, last_seen DESC, hash
                 LIMIT ' . $limit . ' OFFSET ' . $offset,
-            $parameters
+            $parameters,
+            $types
         ));
     }
 
-    public function count(?Status $status, ?string $host, string $text, ?bool $hasReferrer): int
+    /**
+     * @param list<string> $hosts
+     */
+    public function count(array $hosts, ?Status $status, ?string $host, string $text, ?bool $hasReferrer): int
     {
-        [$where, $parameters] = self::conditions($status, $host, $text, $hasReferrer);
-        return (int)$this->dbal->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . $where, $parameters);
+        [$where, $parameters, $types] = self::conditions($hosts, $status, $host, $text, $hasReferrer);
+        return (int)$this->dbal->fetchOne('SELECT COUNT(*) FROM ' . self::TABLE . $where, $parameters, $types);
     }
 
     /**
@@ -93,27 +99,30 @@ class RequestStore
     }
 
     /**
+     * @param list<string> $hosts
      * @return array<string,int> by status, without those that no address has
      */
-    public function countByStatus(?string $host, string $text, ?bool $hasReferrer): array
+    public function countByStatus(array $hosts, ?string $host, string $text, ?bool $hasReferrer): array
     {
-        return $this->countBy('status', self::conditions(null, $host, $text, $hasReferrer));
+        return $this->countBy('status', self::conditions($hosts, null, $host, $text, $hasReferrer));
     }
 
     /**
+     * @param list<string> $hosts
      * @return array<string,int> by host, without those that no address matches
      */
-    public function countByHost(?Status $status, string $text, ?bool $hasReferrer): array
+    public function countByHost(array $hosts, ?Status $status, string $text, ?bool $hasReferrer): array
     {
-        return $this->countBy('host', self::conditions($status, null, $text, $hasReferrer));
+        return $this->countBy('host', self::conditions($hosts, $status, null, $text, $hasReferrer));
     }
 
     /**
+     * @param list<string> $hosts
      * @return array{with: int, without: int} addresses with and without a referrer
      */
-    public function countByReferrer(?Status $status, ?string $host, string $text): array
+    public function countByReferrer(array $hosts, ?Status $status, ?string $host, string $text): array
     {
-        $counts = $this->countBy('(referrer <> \'\')', self::conditions($status, $host, $text, null));
+        $counts = $this->countBy('(referrer <> \'\')', self::conditions($hosts, $status, $host, $text, null));
         return ['with' => $counts[1] ?? 0, 'without' => $counts[0] ?? 0];
     }
 
@@ -139,15 +148,16 @@ class RequestStore
     }
 
     /**
-     * @param array{string, array<string,string>} $conditions
+     * @param array{string, array<string,string|list<string>>, array<string,int>} $conditions
      * @return array<int|string,int>
      */
     private function countBy(string $expression, array $conditions): array
     {
-        [$where, $parameters] = $conditions;
+        [$where, $parameters, $types] = $conditions;
         return array_map('intval', $this->dbal->fetchAllKeyValue(
             'SELECT ' . $expression . ', COUNT(*) FROM ' . self::TABLE . $where . ' GROUP BY 1',
-            $parameters
+            $parameters,
+            $types
         ));
     }
 
@@ -158,12 +168,15 @@ class RequestStore
     }
 
     /**
-     * @return array{string, array<string,string>}
+     * @param list<string> $hosts
+     * @return array{string, array<string,string|list<string>>, array<string,int>}
      */
-    private static function conditions(?Status $status, ?string $host, string $text, ?bool $hasReferrer): array
+    private static function conditions(array $hosts, ?Status $status, ?string $host, string $text, ?bool $hasReferrer): array
     {
-        $conditions = [];
-        $parameters = [];
+        // none at all without a host, and SQL has no empty list
+        $conditions = [$hosts === [] ? 'FALSE' : 'host IN (:hosts)'];
+        $parameters = $hosts === [] ? [] : ['hosts' => $hosts];
+        $types = $hosts === [] ? [] : ['hosts' => ArrayParameterType::STRING];
         if ($status !== null) {
             $conditions[] = 'status = :status';
             $parameters['status'] = $status->value;
@@ -179,7 +192,7 @@ class RequestStore
         if ($hasReferrer !== null) {
             $conditions[] = $hasReferrer ? 'referrer <> \'\'' : 'referrer = \'\'';
         }
-        return [$conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions), $parameters];
+        return [' WHERE ' . implode(' AND ', $conditions), $parameters, $types];
     }
 
     /**

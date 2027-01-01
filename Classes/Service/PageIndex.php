@@ -16,8 +16,6 @@ use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Mvc\ActionRequest;
 use Neos\Flow\Security\Context;
 use Neos\Neos\Domain\Model\Site;
-use Neos\Neos\Domain\Repository\DomainRepository;
-use Neos\Neos\Domain\Repository\SiteRepository;
 use Neos\Neos\Domain\Service\NodeTypeNameFactory;
 use Neos\Neos\Domain\SubtreeTagging\NeosVisibilityConstraints;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeAddress;
@@ -43,10 +41,7 @@ class PageIndex
     protected Context $securityContext;
 
     #[Flow\Inject]
-    protected DomainRepository $domainRepository;
-
-    #[Flow\Inject]
-    protected SiteRepository $siteRepository;
+    protected SiteAccess $siteAccess;
 
     #[Flow\Inject]
     protected NodeUriBuilderFactory $nodeUriBuilderFactory;
@@ -74,10 +69,8 @@ class PageIndex
      */
     private function collect(string $host, ActionRequest $request): array
     {
-        // the same choice as the site detection of Neos
-        $site = $this->domainRepository->findOneByHost($host, true)?->getSite()
-            ?? $this->siteRepository->findFirstOnline();
-        if (!$site instanceof Site) {
+        $site = $this->siteAccess->siteOfHost($host);
+        if ($site === null) {
             return [];
         }
         $contentRepository = $this->contentRepositoryRegistry->get($site->getConfiguration()->contentRepositoryId);

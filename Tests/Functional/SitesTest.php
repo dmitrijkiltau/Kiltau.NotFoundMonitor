@@ -9,21 +9,26 @@ use GuzzleHttp\Psr7\ServerRequest;
 use Kiltau\NotFoundMonitor\Domain\Page;
 use Kiltau\NotFoundMonitor\Domain\Suggester;
 use Kiltau\NotFoundMonitor\Service\PageIndex;
+use Kiltau\NotFoundMonitor\Service\SiteAccess;
 use Kiltau\NotFoundMonitor\Tests\Functional\Fixtures\DomainPerLanguageResolverFactory;
 use Kiltau\NotFoundMonitor\Tests\Functional\Fixtures\NodeTypeManagerFactory;
 use Neos\ContentRepository\Core\ContentRepository;
+use Neos\ContentRepository\Core\DimensionSpace\DimensionSpacePoint;
 use Neos\ContentRepository\Core\DimensionSpace\OriginDimensionSpacePoint;
 use Neos\ContentRepository\Core\Feature\NodeCreation\Command\CreateNodeAggregateWithNode;
 use Neos\ContentRepository\Core\Feature\NodeModification\Command\SetNodeProperties;
 use Neos\ContentRepository\Core\Feature\NodeModification\Dto\PropertyValuesToWrite;
 use Neos\ContentRepository\Core\Feature\NodeVariation\Command\CreateNodeVariant;
 use Neos\ContentRepository\Core\Feature\RootNodeCreation\Command\CreateRootNodeAggregateWithNode;
+use Neos\ContentRepository\Core\Feature\SubtreeTagging\Command\TagSubtree;
+use Neos\ContentRepository\Core\Feature\SubtreeTagging\Dto\SubtreeTag;
 use Neos\ContentRepository\Core\Feature\WorkspaceCreation\Command\CreateRootWorkspace;
 use Neos\ContentRepository\Core\NodeType\NodeTypeName;
 use Neos\ContentRepository\Core\Service\ContentRepositoryMaintainerFactory;
 use Neos\ContentRepository\Core\SharedModel\ContentRepository\ContentRepositoryId;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeAggregateId;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeName;
+use Neos\ContentRepository\Core\SharedModel\Node\NodeVariantSelectionStrategy;
 use Neos\ContentRepository\Core\SharedModel\Workspace\ContentStreamId;
 use Neos\ContentRepository\Core\SharedModel\Workspace\WorkspaceName;
 use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
@@ -33,24 +38,30 @@ use Neos\Flow\Core\Booting\Scripts;
 use Neos\Flow\Mvc\ActionRequest;
 use Neos\Flow\Mvc\Routing\RouterCachingService;
 use Neos\Flow\Persistence\PersistenceManagerInterface;
+use Neos\Flow\Security\Authorization\PrivilegeManagerInterface;
+use Neos\Flow\Security\Policy\PolicyService;
 use Neos\Flow\Tests\FunctionalTestCase;
 use Neos\Neos\Domain\Model\Domain;
 use Neos\Neos\Domain\Model\Site;
 use Neos\Neos\Domain\Repository\DomainRepository;
 use Neos\Neos\Domain\Repository\SiteRepository;
 use Neos\Neos\Domain\Service\NodeTypeNameFactory;
+use Neos\Neos\Domain\Service\UserService;
 use Neos\Neos\FrontendRouting\DimensionResolution\Resolver\AutoUriPathResolverFactory;
 use Neos\Neos\FrontendRouting\FrontendNodeRoutePartHandlerInterface;
 use Neos\Neos\FrontendRouting\Projection\DocumentUriPathProjectionFactory;
 use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
+use Neos\Neos\Security\Authorization\ContentRepositoryAuthorizationService;
+use Neos\Neos\Domain\Repository\WorkspaceMetadataAndRoleRepository;
+use Neos\Neos\Security\Authorization\Privilege\SubtreeTagPrivilegeSubject;
 use Neos\Utility\ObjectAccess;
 
 /**
- * The addresses offered as targets when the installation has several sites. Site A has the domains "a.nfm.test" (the
+ * The hosts a user may see the entries of, and the addresses offered as targets, when the installation has several sites. Site A has the domains "a.nfm.test" (the
  * primary one) and "www.a.nfm.test" and a page "about", site B has the domain "b.nfm.test". Both are in the languages
  * "en" and "de".
  */
-class PageIndexTest extends FunctionalTestCase
+class SitesTest extends FunctionalTestCase
 {
     private ContentRepository $contentRepository;
 
@@ -59,6 +70,9 @@ class PageIndexTest extends FunctionalTestCase
 
     /** @var array<string,Site> */
     private array $sites = [];
+
+    /** @var array<string,object> */
+    private array $originalServices = [];
 
     public static function setUpBeforeClass(): void
     {
@@ -95,6 +109,9 @@ class PageIndexTest extends FunctionalTestCase
 
     protected function tearDown(): void
     {
+        foreach ($this->originalServices as $property => $service) {
+            $this->replaceService($property, $service);
+        }
         $this->deleteSites();
         $registry = $this->objectManager->get(ContentRepositoryRegistry::class);
         $registry->injectSettings($this->originalSettings);
@@ -134,6 +151,65 @@ class PageIndexTest extends FunctionalTestCase
         $addresses = $this->addresses('a.nfm.test', editorOn: 'de.nfm.test', siteOfTheEditor: 'nfm-a');
 
         self::assertSame(['/', '/about', 'http://de.nfm.test/', 'http://de.nfm.test/about'], $addresses);
+    }
+
+    public function testShowsTheHostsOfTheSitesTheUserMayRead(): void
+    {
+        $this->restrictSite('site-b');
+
+        $hosts = $this->objectManager->get(SiteAccess::class)
+            ->readableHosts(['a.nfm.test', 'b.nfm.test', 'www.a.nfm.test']);
+
+        self::assertSame(['a.nfm.test', 'www.a.nfm.test'], $hosts);
+    }
+
+    public function testShowsASiteWithoutANodeToAdministratorsOnly(): void
+    {
+        $this->createSite('nfm-c', ['c.nfm.test']);
+        $siteAccess = $this->objectManager->get(SiteAccess::class);
+
+        $this->restrictSite('site-b', administrator: false);
+        self::assertFalse($siteAccess->canReadHost('c.nfm.test'));
+
+        $this->replaceService('userService', $this->createConfiguredStub(UserService::class, ['currentUserIsAdministrator' => true]));
+        self::assertTrue($siteAccess->canReadHost('c.nfm.test'));
+    }
+
+    /**
+     * Nobody may read what is tagged as restricted. Stands in for the privileges of the installation and for who is
+     * logged in.
+     */
+    private function restrictSite(string $site, bool $administrator = false): void
+    {
+        $this->contentRepository->handle(TagSubtree::create(
+            WorkspaceName::forLive(),
+            NodeAggregateId::fromString($site),
+            DimensionSpacePoint::fromArray(['language' => 'en']),
+            NodeVariantSelectionStrategy::STRATEGY_ALL_VARIANTS,
+            SubtreeTag::fromString('restricted'),
+        ));
+        $privilegeManager = $this->createStub(PrivilegeManagerInterface::class);
+        $privilegeManager->method('isGrantedForRoles')->willReturnCallback(
+            static fn (array $roles, string $type, SubtreeTagPrivilegeSubject $subject) => !$subject->subTreeTags->contain(
+                SubtreeTag::fromString('restricted')
+            )
+        );
+        $userService = $this->createStub(UserService::class);
+        $userService->method('currentUserIsAdministrator')->willReturn($administrator);
+
+        $this->replaceService('authorizationService', new ContentRepositoryAuthorizationService(
+            $this->objectManager->get(WorkspaceMetadataAndRoleRepository::class),
+            $this->objectManager->get(PolicyService::class),
+            $privilegeManager,
+        ));
+        $this->replaceService('userService', $userService);
+    }
+
+    private function replaceService(string $property, object $service): void
+    {
+        $siteAccess = $this->objectManager->get(SiteAccess::class);
+        $this->originalServices[$property] ??= ObjectAccess::getProperty($siteAccess, $property, true);
+        ObjectAccess::setProperty($siteAccess, $property, $service, true);
     }
 
     /**
@@ -209,10 +285,10 @@ class PageIndexTest extends FunctionalTestCase
     private function deleteSites(): void
     {
         $connection = $this->objectManager->get(Connection::class);
-        $ids = "SELECT persistence_object_identifier FROM neos_neos_domain_model_site WHERE nodename IN ('nfm-a', 'nfm-b')";
-        $connection->executeStatement("UPDATE neos_neos_domain_model_site SET primarydomain = NULL WHERE nodename IN ('nfm-a', 'nfm-b')");
+        $ids = "SELECT persistence_object_identifier FROM neos_neos_domain_model_site WHERE nodename IN ('nfm-a', 'nfm-b', 'nfm-c')";
+        $connection->executeStatement("UPDATE neos_neos_domain_model_site SET primarydomain = NULL WHERE nodename IN ('nfm-a', 'nfm-b', 'nfm-c')");
         $connection->executeStatement('DELETE FROM neos_neos_domain_model_domain WHERE site IN (SELECT * FROM (' . $ids . ') AS ids)');
-        $connection->executeStatement("DELETE FROM neos_neos_domain_model_site WHERE nodename IN ('nfm-a', 'nfm-b')");
+        $connection->executeStatement("DELETE FROM neos_neos_domain_model_site WHERE nodename IN ('nfm-a', 'nfm-b', 'nfm-c')");
         $this->objectManager->get(PersistenceManagerInterface::class)->clearState();
         $this->sites = [];
     }

@@ -56,6 +56,8 @@ A redirect (301 or 302) applies to the host of the entry and takes effect at onc
 | `Kiltau.NotFoundMonitor:Backend.Module.Management.NotFoundMonitor` | Open the module | `Neos.Neos:AbstractEditor` |
 | `Kiltau.NotFoundMonitor:Manage` | Create redirects, ignore and delete entries | `Neos.Neos:LivePublisher` |
 
+Entries of a site are only listed for and changed by users who may read its site node. A host without a domain of its own counts to the site that Neos serves for it. Without a site node, only administrators see the entries.
+
 ## Configuration
 
 ```yaml

@@ -10,6 +10,7 @@ use Kiltau\NotFoundMonitor\Domain\Suggester;
 use Kiltau\NotFoundMonitor\Service\PageIndex;
 use Kiltau\NotFoundMonitor\Service\Redirects;
 use Kiltau\NotFoundMonitor\Service\RequestStore;
+use Kiltau\NotFoundMonitor\Service\SiteAccess;
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Security\Authorization\PrivilegeManagerInterface;
 use Neos\Fusion\View\FusionView;
@@ -41,6 +42,9 @@ class NotFoundMonitorController extends AbstractModuleController
     protected PageIndex $pageIndex;
 
     #[Flow\Inject]
+    protected SiteAccess $siteAccess;
+
+    #[Flow\Inject]
     protected UserService $userService;
 
     #[Flow\Inject]
@@ -55,7 +59,8 @@ class NotFoundMonitorController extends AbstractModuleController
     public function indexAction(string $status = 'open', string $host = '', string $text = '', string $referrer = '', int $page = 1): void
     {
         $status = $status === self::ALL || Status::tryFrom($status) !== null ? $status : Status::Open->value;
-        $hosts = $this->requests->hosts();
+        // entries of sites the user may not read are left out of everything
+        $hosts = $this->siteAccess->readableHosts($this->requests->hosts());
         $host = in_array($host, $hosts, true) ? $host : '';
         $text = trim($text);
         $referrer = in_array($referrer, ['with', 'without'], true) ? $referrer : '';
@@ -63,19 +68,19 @@ class NotFoundMonitorController extends AbstractModuleController
         $statusFilter = Status::tryFrom($status);
         $hostFilter = $host === '' ? null : $host;
         $referrerFilter = $referrer === '' ? null : $referrer === 'with';
-        $filter = [$statusFilter, $hostFilter, $text, $referrerFilter];
+        $filter = [$hosts, $statusFilter, $hostFilter, $text, $referrerFilter];
         $count = $this->requests->count(...$filter);
         $pageCount = max(1, (int)ceil($count / self::PAGE_SIZE));
         $page = min(max(1, $page), $pageCount);
 
         // what each choice would list, with the other filters as they are
-        $byStatus = $this->requests->countByStatus($hostFilter, $text, $referrerFilter);
+        $byStatus = $this->requests->countByStatus($hosts, $hostFilter, $text, $referrerFilter);
         $statusCounts = [self::ALL => array_sum($byStatus)];
         foreach (Status::cases() as $case) {
             $statusCounts[$case->value] = $byStatus[$case->value] ?? 0;
         }
-        $byHost = $this->requests->countByHost($statusFilter, $text, $referrerFilter);
-        $byReferrer = $this->requests->countByReferrer($statusFilter, $hostFilter, $text);
+        $byHost = $this->requests->countByHost($hosts, $statusFilter, $text, $referrerFilter);
+        $byReferrer = $this->requests->countByReferrer($hosts, $statusFilter, $hostFilter, $text);
 
         $this->view->assignMultiple([
             'statusCounts' => $statusCounts,
@@ -152,7 +157,7 @@ class NotFoundMonitorController extends AbstractModuleController
     {
         $this->assertPost();
         $this->assertCanManage();
-        $this->requests->delete($hash);
+        $this->requests->delete($this->recorded($hash)->hash);
         $this->response->setHttpHeader('HX-Trigger', 'notFoundChanged');
         $this->view->assign('result', 'deleted');
     }
@@ -192,10 +197,13 @@ class NotFoundMonitorController extends AbstractModuleController
         return $suggestion === '/' . $recorded->path ? null : $suggestion;
     }
 
+    /**
+     * Not found as well if it is of a site the user may not read
+     */
     private function recorded(string $hash): RecordedRequest
     {
         $recorded = $this->requests->get($hash);
-        if ($recorded === null) {
+        if ($recorded === null || !$this->siteAccess->canReadHost($recorded->host)) {
             $this->throwStatus(404);
         }
         return $recorded;
