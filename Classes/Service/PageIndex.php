@@ -23,6 +23,7 @@ use Neos\Neos\Domain\SubtreeTagging\NeosVisibilityConstraints;
 use Neos\ContentRepository\Core\SharedModel\Node\NodeAddress;
 use Neos\Neos\FrontendRouting\NodeUriBuilder;
 use Neos\Neos\FrontendRouting\NodeUriBuilderFactory;
+use Neos\Neos\FrontendRouting\SiteDetection\SiteDetectionResult;
 use Neos\Neos\Security\Authorization\ContentRepositoryAuthorizationService;
 use Neos\Neos\Domain\NodeLabel\NodeLabelGeneratorInterface;
 
@@ -85,12 +86,25 @@ class PageIndex
             $dimensionSpacePoints[] = $dimensionSpacePoint;
         }
 
-        $uriBuilder = $this->nodeUriBuilderFactory->forActionRequest($request);
+        $uriBuilder = $this->nodeUriBuilderFactory->forActionRequest($this->requestOn($host, $site, $request));
         $languages = [];
         foreach ($dimensionSpacePoints as $dimensionSpacePoint) {
             $languages[$dimensionSpacePoint->hash] ??= $this->pagesOf($contentRepository, $dimensionSpacePoint, $site, $host, $uriBuilder);
         }
         return $languages;
+    }
+
+    /**
+     * The request as if it were made on the recorded host, so the links are the ones of that host. Built for the
+     * request of the editor, who may be on another site, Neos would add the primary domain of the site to them.
+     */
+    private function requestOn(string $host, Site $site, ActionRequest $request): ActionRequest
+    {
+        $httpRequest = $request->getHttpRequest();
+        return ActionRequest::fromHttpRequest(
+            SiteDetectionResult::create($site->getNodeName(), $site->getConfiguration()->contentRepositoryId)
+                ->storeInRequest($httpRequest->withUri($httpRequest->getUri()->withHost($host), true))
+        );
     }
 
     /**
